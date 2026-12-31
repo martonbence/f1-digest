@@ -4,5 +4,6 @@ Interaktív oldalak az F1-autók működéséről. Az oldalak egyszerűsített m
 
 ## Oldalak
 
-| Dátum | Cím |
-|---|---|
+<!-- Új sor formátuma, a legfrissebb legyen felül: - ÉÉÉÉ-HH-NN: [Cím](fajlnev.html) -->
+
+*Az első oldal hamarosan érkezik.*
