@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F1-üzemanyag: energia, tömeg, teljesítmény</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f3ee;color:#1d2a33;font:17px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(1.5rem,6vw,2.1rem);line-height:1.2;margin:0 0 8px}
+h2{font-size:1.15rem;margin:28px 0 6px}
+.box{background:#fff;border:1px solid #d9d4c8;border-radius:10px;padding:16px;margin-top:16px}
+label{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-top:14px}
+label output{color:#22577a;white-space:nowrap}
+input[type=range]{width:100%;height:34px;margin:0;accent-color:#22577a}
+.hint{font-size:.88rem;color:#55626b;margin:0}
+.sw{display:flex;gap:8px}
+.sw button{flex:1;min-height:46px;font:inherit;font-weight:600;border:2px solid #22577a;border-radius:8px;background:#fff;color:#22577a}
+.sw button[aria-pressed=true]{background:#22577a;color:#fff}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:8px}
+.out div{border-top:3px solid #22577a;padding-top:6px;font-size:.9rem}
+.out b{display:block;font-size:1.5rem;line-height:1.25}
+.out small{color:#55626b}
+svg{display:block;width:100%;height:auto}
+#msg{margin:14px 0 0;font-weight:600}
+</style></head><body><main>
+<h1>Mit ad egy jobb F1-üzemanyag?</h1>
+<p>A szabály azt korlátozza, mennyi <strong>energia</strong> folyhat a motorba óránként, nem azt, hány kilogramm. Mozgasd a csúszkákat, és figyeld, melyik változtat a tömegen, és melyik a teljesítményen.</p>
+<div class="box">
+<div class="sw" role="group" aria-label="Szabályzat éve"><button id="y26" aria-pressed="true">2026: 3000 MJ/h</button><button id="y27" aria-pressed="false">2027: 3150 MJ/h</button></div>
+<label for="lhv"><span>Fűtőérték</span><output id="lhvo"></output></label>
+<input id="lhv" type="range" min="38" max="41" step="0.1" value="39.5">
+<p class="hint">Energia egy kilogramm üzemanyagban. Szabályos tartomány: 38–41 MJ/kg.</p>
+<label for="rho"><span>Sűrűség</span><output id="rhoo"></output></label>
+<input id="rho" type="range" min="720" max="785" step="5" value="750">
+<p class="hint">Szabályos tartomány: 720–785 kg/m³. A tank méretét befolyásolja.</p>
+<label for="eta"><span>A motor hatásfoka</span><output id="etao"></output></label>
+<input id="eta" type="range" min="44" max="52" step="0.5" value="48">
+<p class="hint">Az energia hány százalékából lesz hajtás. A valódi értékek nem nyilvánosak, a 48% becslés.</p>
+</div>
+<div class="box">
+<svg viewBox="0 0 340 190" role="img" aria-label="A tank szintje, az átfolyó tömeg és az energia megoszlása hajtásra és hőre" font-family="system-ui,sans-serif">
+<text x="45" y="14" text-anchor="middle" font-size="12">Tank</text>
+<text x="127" y="14" text-anchor="middle" font-size="12">Átfolyás</text>
+<text x="255" y="14" text-anchor="middle" font-size="12">Energia a motorban</text>
+<rect x="10" y="22" width="70" height="150" rx="6" fill="#eee" stroke="#1d2a33"/>
+<rect id="fill" x="12" width="66" fill="#e39a3b"/>
+<text id="ft" x="45" y="142" text-anchor="middle" font-size="14" font-weight="700"></text>
+<rect id="pipe" x="80" width="95" fill="#e39a3b"/>
+<text id="pt" x="127" y="68" text-anchor="middle" font-size="12" font-weight="700"></text>
+<rect id="work" x="175" fill="#c8453b" width="160"/><rect id="heat" x="175" fill="#c9c9c9" width="160"/>
+<text id="wt" x="255" text-anchor="middle" font-size="14" font-weight="700" fill="#fff"></text>
+<text id="ht" x="255" text-anchor="middle" font-size="14" font-weight="700"></text>
+</svg>
+<p class="hint">A tank szintje és a cső vastagsága felnagyítva mutatja a különbséget.</p>
+<div class="out" aria-live="polite">
+<div><b id="p"></b>motorteljesítmény<br><small id="dp"></small></div>
+<div><b id="m"></b>üzemanyag a versenyre<br><small id="dm"></small></div>
+<div><b id="v"></b>helyigény a tankban<br><small>a sűrűségtől is függ</small></div>
+</div>
+<p id="msg"></p>
+</div>
+<h2>Mit érdemes kipróbálni?</h2>
+<ul><li>Húzd végig a fűtőértéket: a tömeg változik, a teljesítmény nem.</li><li>Emeld a hatásfokot egy százalékponttal: a motor több mint 8 kW-ot nyer ugyanabból az energiából.</li><li>Válts 2027-re: több energia folyhat be, ezért nő a teljesítmény.</li></ul>
+<h2>Egyszerűsített modell</h2>
+<p>A teljesítmény az energiaáram és a hatásfok szorzata. A verseny energiaigényét mindkét évben 2800 MJ-nak vettük (70 kg, 40 MJ/kg); ez feltételezés, a valóság pályánként más. A modell nem számol az elektromos hajtással, és azzal sem, hogy a hatásfok maga is függ az üzemanyag kopogástűrésétől.</p>
+<p class="hint">Határértékek: FIA Formula 1 szabályzat, Section C, 2026 Issue 21 és 2027 Issue 05.</p>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},E=3000,RACE=2800,REF=RACE/38;
+function f(x,d){return x.toFixed(d).replace('.',',')}
+function draw(){
+var l=+$('lhv').value,r=+$('rho').value,n=+$('eta').value/100;
+var tot=E/3.6,p=tot*n,flow=E/l,m=RACE/l,v=m/r*1000,base=3000/3.6*.48;
+$('lhvo').textContent=f(l,1)+' MJ/kg';$('rhoo').textContent=r+' kg/m³';$('etao').textContent=f(n*100,1)+'%';
+$('p').textContent=Math.round(p)+' kW';var d=Math.round(p)-Math.round(base);
+$('dp').textContent=(d>0?'+':d<0?'−':'±')+Math.abs(d)+' kW a 400 kW-hoz képest';
+$('m').textContent=f(m,1)+' kg';$('dm').textContent=l>38?'−'+f(REF-m,1)+' kg a 38 MJ/kg-hoz képest':'ez a legnehezebb eset';
+$('v').textContent=Math.round(v)+' l';
+var h=60+(m-68.3)/(REF-68.3)*70;$('fill').setAttribute('y',170-h);$('fill').setAttribute('height',h);$('ft').textContent=f(m,1)+' kg';
+var w=12+(flow-73)/(83-73)*26;$('pipe').setAttribute('y',100-w/2);$('pipe').setAttribute('height',w);$('pt').textContent=f(flow,1)+' kg/h';
+var H=150*E/3150,y=172-H,a=H*n;
+$('work').setAttribute('y',y);$('work').setAttribute('height',a);$('heat').setAttribute('y',y+a);$('heat').setAttribute('height',H-a);
+$('wt').setAttribute('y',y+a/2+5);$('ht').setAttribute('y',y+a+(H-a)/2+5);
+$('wt').textContent='hajtás: '+Math.round(p)+' kW';$('ht').textContent='hő: '+Math.round(tot-p)+' kW';
+$('msg').textContent='Ezzel a beállítással az üzemanyag-energia '+f(n*100,1)+'%-a hajtja az autót, a többi hőként távozik.';
+}
+function yr(e){E=e;$('y26').setAttribute('aria-pressed',e===3000);$('y27').setAttribute('aria-pressed',e===3150);draw()}
+['lhv','rho','eta'].forEach(function(i){$(i).addEventListener('input',draw)});
+$('y26').addEventListener('click',function(){yr(3000)});$('y27').addEventListener('click',function(){yr(3150)});draw();
+})();
+</script></body></html>
